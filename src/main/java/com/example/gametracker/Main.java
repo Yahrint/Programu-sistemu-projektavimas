@@ -92,6 +92,7 @@ public class Main {
     }
 
     private static void seedDemoData() {
+        CollectionService user = new CollectionService("User");
         CollectionService alice = new CollectionService("alice");
         Game witcher = new Game(3328, "The Witcher 3: Wild Hunt", List.of("RPG", "Open World"));
         alice.addGame(witcher);
@@ -108,6 +109,7 @@ public class Main {
         bob.setHours(stardew, 20);
         bob.setRating(stardew, 8);
         bob.setStatus(stardew, GameStatus.PLAYING);
+        CLIENTS.put("User", user);
         CLIENTS.put("alice", alice);
         CLIENTS.put("bob", bob);
     }
