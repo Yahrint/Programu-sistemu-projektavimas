@@ -3,9 +3,9 @@ package com.example.gametracker;
 import com.example.gametracker.model.Game;
 import com.example.gametracker.model.GameStatus;
 import com.example.gametracker.service.CollectionService;
+import com.example.gametracker.repository.InMemoryGameRepository;
 import org.junit.jupiter.api.Test;
 
-import java.util.Collection;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CollectionServiceTest {
     @Test
     void normalCase_addsGameAndRecalculatesStats() {
-        CollectionService service = new CollectionService("test");
+        CollectionService service = new CollectionService("test", new InMemoryGameRepository());
         Game old = new Game(1, "Old Game", List.of("RPG"));
         service.addGame(old);
         service.setHours(old, 10);
@@ -32,7 +32,7 @@ class CollectionServiceTest {
 
     @Test
     void edgeCase_completedWithZeroHoursRejected_andUnratedExcludedFromAverage() {
-        CollectionService service = new CollectionService("test");
+        CollectionService service = new CollectionService("test", new InMemoryGameRepository());
         Game x = new Game(1, "Some Game", List.of("Shooter"));
         service.addGame(x);
 
@@ -43,7 +43,7 @@ class CollectionServiceTest {
 
     @Test
     void errorCase_negativeHoursRejected() {
-        CollectionService service = new CollectionService("test");
+        CollectionService service = new CollectionService("test", new InMemoryGameRepository());
         Game x = new Game(1, "Some Game", List.of("Shooter"));
         service.addGame(x);
 
@@ -54,7 +54,7 @@ class CollectionServiceTest {
 
     @Test
     void ratingOutsideOneToTenRejected() {
-        CollectionService service = new CollectionService("test");
+        CollectionService service = new CollectionService("test", new InMemoryGameRepository());
         Game x = new Game(1, "Some Game", List.of("Shooter"));
         service.addGame(x);
         assertThrows(IllegalArgumentException.class, () -> service.setRating(x, 11));
@@ -63,8 +63,8 @@ class CollectionServiceTest {
 
     @Test
     void isolationTest_clientCannotReadOrModifyAnotherClientsGame() {
-        CollectionService alice = new CollectionService("alice");
-        CollectionService bob = new CollectionService("bob");
+        CollectionService alice = new CollectionService("alice", new InMemoryGameRepository());
+        CollectionService bob = new CollectionService("bob", new InMemoryGameRepository());
 
         Game bobsGame = new Game(1453900, "Stardew Valley", List.of("Simulation"));
         bob.addGame(bobsGame);
@@ -78,7 +78,7 @@ class CollectionServiceTest {
 
         //bobs data is untouched
         assertEquals(0, bobsGame.getHoursPlayed());
-        assertEquals(GameStatus.NOT_STARTED, bobsGame.getStatus());;
+        assertEquals(GameStatus.NOT_STARTED, bobsGame.getStatus());
         assertNull(bobsGame.getRating());
     }
 }

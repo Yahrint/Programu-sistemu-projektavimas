@@ -3,6 +3,8 @@ package com.example.gametracker;
 import com.example.gametracker.api.RawgClient;
 import com.example.gametracker.model.Game;
 import com.example.gametracker.model.GameStatus;
+import com.example.gametracker.repository.GameRepository;
+import com.example.gametracker.repository.JsonFileGameRepository;
 import com.example.gametracker.service.CollectionService;
 
 import java.util.ArrayList;
@@ -16,7 +18,9 @@ public class Main {
     private static final Map<String, CollectionService> CLIENTS = new LinkedHashMap<>();
 
     public static void main(String[] args) throws Exception {
-        seedDemoData();
+        GameRepository repo = new JsonFileGameRepository(
+                System.getenv().getOrDefault("GAMES_FILE", "games.json"));
+        seedDemoData(repo);
 
         Scanner scanner = new Scanner(System.in);
         RawgClient rawg = new RawgClient();
@@ -33,7 +37,7 @@ public class Main {
 
         while (true) {
             System.out.println("\n=== GAME TRACKER (" + collection.getClientId() + ") ===");
-            System.out.println("1. Search game 2. My collection 3. Stats 4. Edit game by id 5. Quit");
+            System.out.println("1. Search game  2. My collection  3. Stats  4. Edit game by id  5. Quit");
             System.out.print("> ");
             String choice = scanner.nextLine().trim();
 
@@ -91,26 +95,30 @@ public class Main {
         System.out.println("Bye Bye");
     }
 
-    private static void seedDemoData() {
-        CollectionService user = new CollectionService("User");
-        CollectionService alice = new CollectionService("alice");
-        Game witcher = new Game(3328, "The Witcher 3: Wild Hunt", List.of("RPG", "Open World"));
+    private static void seedDemoData(GameRepository repo) {
+        CollectionService user = new CollectionService("User", repo);
+        CollectionService alice = new CollectionService("alice", repo);
+        CollectionService bob = new CollectionService("bob", repo);
+
+        CLIENTS.put("User", user);
+        CLIENTS.put("alice", alice);
+        CLIENTS.put("bob", bob);
+
+        if (!alice.getGames().isEmpty()) return;
+
+        Game witcher = new Game(3328, "The Witcher 3: Wild Hunt", List.of("Action", "RPG"));
         alice.addGame(witcher);
         alice.setHours(witcher, 50);
         alice.setRating(witcher, 9);
         alice.setStatus(witcher, GameStatus.COMPLETED);
-        Game hades = new Game(1145360, "Hades", List.of("Action", "Roguelike"));
+        Game hades = new Game(1145360, "Hades", List.of("Indie", "Adventure", "Action", "RPG"));
         alice.addGame(hades);
         alice.setHours(hades, 10);
         alice.setStatus(hades, GameStatus.PLAYING);
-        CollectionService bob = new CollectionService("bob");
-        Game stardew = new Game(1453900, "Stardew Valley", List.of("Simulation", "RPG"));
+        Game stardew = new Game(1453900, "Stardew Valley", List.of("Indie", "RPG", "Simulation"));
         bob.addGame(stardew);
         bob.setHours(stardew, 20);
         bob.setRating(stardew, 8);
         bob.setStatus(stardew, GameStatus.PLAYING);
-        CLIENTS.put("User", user);
-        CLIENTS.put("alice", alice);
-        CLIENTS.put("bob", bob);
     }
 }
